@@ -53,6 +53,7 @@ export default function App() {
   const [showSupportPopup, setShowSupportPopup] = useState(false)
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [ghostReview, setGhostReview] = useState(null)
+  const [ghostReviewDismissed, setGhostReviewDismissed] = useState(false)
   const exitApproved = useRef(false)
   const handledNotificationLink = useRef(false)
 
@@ -87,10 +88,10 @@ export default function App() {
     } catch {}
   }
   useEffect(() => {
-    if (dataLoading || loadError || !linguaScelta || ghostReview) return
+    if (dataLoading || loadError || !linguaScelta || ghostReview || ghostReviewDismissed) return
     const candidate = candidature.find(c => isGhostReviewDue(c))
     if (candidate) setGhostReview(candidate)
-  }, [dataLoading, loadError, linguaScelta, candidature, ghostReview])
+  }, [dataLoading, loadError, linguaScelta, candidature, ghostReview, ghostReviewDismissed])
 
   const answerGhostReview = async receivedReply => {
     if (!ghostReview) return
@@ -216,7 +217,7 @@ export default function App() {
       )}
       <Toast toast={toast} />
       <Confetti active={confetti} />
-      {ghostReview && !migrationNotice && <GhostedReviewPrompt candidate={ghostReview} en={i18n.language==='en'} onAnswer={answerGhostReview} />}
+      {ghostReview && !migrationNotice && <GhostedReviewPrompt candidate={ghostReview} en={i18n.language==='en'} onAnswer={answerGhostReview} onDismiss={() => { setGhostReviewDismissed(true); setGhostReview(null) }} />}
       {migrationNotice && (
         <MigrationNotice
           notice={migrationNotice}
@@ -375,7 +376,7 @@ function NewSearchPrompt({en,onClose,onSettings}) {
 }
 
 
-function GhostedReviewPrompt({ candidate, en, onAnswer }) {
+function GhostedReviewPrompt({ candidate, en, onAnswer, onDismiss }) {
   return (
     <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/80 px-5" role="dialog" aria-modal="true" aria-labelledby="ghost-review-title">
       <div className="card w-full max-w-sm p-6 text-center">
@@ -395,6 +396,9 @@ function GhostedReviewPrompt({ candidate, en, onAnswer }) {
           </button>
           <button className="w-full rounded-xl border border-border py-3 text-sm font-semibold text-txt" onClick={() => onAnswer(false)}>
             {en ? 'No, mark as Ghosted' : 'No, segnala come Ghosted'}
+          </button>
+          <button className="w-full min-h-[44px] py-2 text-sm text-muted" onClick={onDismiss}>
+            {en ? 'Not now' : 'Non voglio farlo adesso'}
           </button>
         </div>
       </div>
